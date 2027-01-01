@@ -92,7 +92,7 @@ function startRound() {
 
 function drawClues() {
   const { cpu, clue, done } = game;
-  const text = [cpu.fact, cpu.specs, done ? 'The real thing, markings and all.' : 'Markings covered up. What does the shape tell you?', cpu.socket];
+  const text = [cpu.fact, cpu.specs, done ? 'With the name uncovered.' : 'The model name is covered up. Do you know the chip by sight?', cpu.socket];
   $('clues').replaceChildren(...KINDS.map((kind, i) => {
     const open = done || i <= clue;
     const li = el('li', { className: open ? (i === clue && !done ? 'now' : '') : 'off' });
