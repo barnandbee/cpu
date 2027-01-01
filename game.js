@@ -71,7 +71,7 @@ function drawBar() {
 function startRound() {
   const cpu = game.hand[game.log.length];
   game.cpu = cpu; game.clue = 0; game.done = false;
-  new Image().src = cpu.img + 'q.webp';
+  for (const v of 'qa') new Image().src = cpu.img + v + '.webp'; // ready before they are needed
   $('game').classList.remove('done');
   $('result').hidden = true;
   $('guess').hidden = false;
