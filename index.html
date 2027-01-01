@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guess CPU</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A quiz about desktop processors. Four clues per chip, one guess, and the earlier you guess the more you score.">
+<meta name="theme-color" content="#0b34c9">
+<meta property="og:title" content="Guess CPU">
+<meta property="og:description" content="Four clues per chip. One guess. The earlier you guess, the more you score.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/kanit-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar" id="bar" hidden>
+  <button class="logo" id="home" type="button" aria-label="Guess CPU, back to start">Guess CPU</button>
+  <p id="roundNo"></p>
+  <p id="score"></p>
+</header>
+
+<main>
+
+<section id="start" class="start">
+  <div class="pitch">
+    <h1>Guess CPU</h1>
+    <p class="lead">Name the desktop processor from four clues, each easier than the last. You get one guess per chip, so the question is when to use it.</p>
+    <ol class="ladder">
+      <li><b>4</b><span>Little-known fact</span></li>
+      <li><b>3</b><span>Specs</span></li>
+      <li><b>2</b><span>Photo</span></li>
+      <li><b>1</b><span>Socket</span></li>
+    </ol>
+    <p class="go"><button class="btn big" id="play" type="button">Start game</button><span id="best"></span></p>
+    <p class="small">Five random chips from the 486 to today. 20 points available.</p>
+  </div>
+  <svg class="box" viewBox="0 0 520 560" role="img" aria-label="A 1990s style retail processor box with a window showing a chip">
+    <path d="M40 520 L400 548 L510 470 L150 450Z" fill="#06207f"/>
+    <path d="M40 96 L130 34 L490 52 L400 120Z" fill="#fff3a6"/>
+    <path d="M400 120 L490 52 L490 458 L400 536Z" fill="#c99b00"/>
+    <path d="M40 96 L400 120 L400 536 L40 508Z" fill="#ffd400"/>
+    <path d="M40 96 L400 120 L400 210 L40 250Z" fill="#e8321a"/>
+    <path d="M400 120 L490 52 L490 140 L400 210Z" fill="#a51d0b"/>
+    <g transform="matrix(1 .066 0 1 0 0)">
+      <text x="60" y="164" class="t" font-size="66" fill="#fff">Guess CPU</text>
+      <rect x="74" y="246" width="210" height="210" rx="14" fill="#0a1a5c"/>
+      <g id="boxchip">
+        <rect x="98" y="270" width="162" height="162" rx="5" fill="#1f7a4d"/>
+        <path d="M98 290V275q0-5 5-5h15Z" fill="#ffd97a"/>
+        <rect x="120" y="292" width="118" height="118" rx="10" fill="#aeb6c2"/>
+        <path d="M130 292h98a10 10 0 0 1 10 10L120 400V302a10 10 0 0 1 10-10Z" fill="#d3d9e2"/>
+        <text x="179" y="383" class="t" font-size="86" fill="#0a1a5c" text-anchor="middle">?</text>
+      </g>
+      <path d="M74 260a14 14 0 0 1 14-14h60L74 340Z" fill="#fff" opacity=".22"/>
+    </g>
+    <g transform="translate(408 250) rotate(-10)">
+      <path id="burst" fill="#fff"/>
+      <text class="t" text-anchor="middle" font-size="58" y="4" fill="#e8321a">4</text>
+      <text class="t" text-anchor="middle" font-size="23" y="30" fill="#e8321a">clues inside</text>
+    </g>
+  </svg>
+</section>
+
+<section id="game" class="game" hidden>
+  <h2 class="sr" id="gameTitle" tabindex="-1">Round</h2>
+  <ol class="clues" id="clues" aria-live="polite"></ol>
+
+  <figure class="window" id="window">
+    <div class="pane">
+      <img id="photo" alt="" hidden>
+      <div class="shutter" id="shutter"><span>Photo</span><small>Opens at clue 3</small></div>
+    </div>
+    <p class="worth" id="worth"></p>
+    <figcaption id="credit"></figcaption>
+  </figure>
+
+  <form class="guess" id="guess" autocomplete="off">
+    <label for="q">Your one guess</label>
+    <div class="combo">
+      <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list" placeholder="Type a name or number" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="done">
+      <ul id="opts" role="listbox" aria-label="Processors" hidden></ul>
+    </div>
+    <p class="hint" id="hint" role="status"></p>
+    <div class="acts">
+      <button class="btn" id="lock" type="submit">Lock in guess</button>
+      <button class="btn alt" id="more" type="button"></button>
+    </div>
+  </form>
+
+  <div class="result" id="result" hidden>
+    <h2 id="verdict" tabindex="-1"></h2>
+    <p id="answer"></p>
+    <p id="after"></p>
+    <button class="btn" id="next" type="button"></button>
+  </div>
+</section>
+
+<section id="end" class="end" hidden>
+  <div class="total">
+    <h2 id="endTitle" tabindex="-1"></h2>
+    <p class="lead" id="endLine"></p>
+    <p class="go"><button class="btn big" id="again" type="button">Play again</button><button class="btn alt" id="copy" type="button">Copy result</button></p>
+    <p class="small" id="copied" role="status"></p>
+  </div>
+  <ol class="recap" id="recap"></ol>
+</section>
+
+</main>
+
+<footer>
+  <details>
+    <summary>Photo credits</summary>
+    <p>Photos are from Wikimedia Commons. They have been cropped and resized, and the quiz versions have their markings covered. Those edited versions are shared under the same licence as the original.</p>
+    <ul id="credits"></ul>
+  </details>
+  <p>A fan-made quiz, not affiliated with any processor maker.</p>
+</footer>
+
+<noscript><p style="padding:20px">This game needs JavaScript.</p></noscript>
+<script src="cpus.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
