@@ -19,6 +19,16 @@ There are two modes, each with its own best score:
 
 You get one guess per chip. A game is five random chips, so the top score is 25. Best scores are saved in your browser.
 
+## Computerland
+
+Every point also earns one coin, and every chip you name is yours to keep. Computerland is the shop where you spend the coins on the rest of a PC: a case, a motherboard, a drive and so on. A basic PC costs 10 coins. Chips are never for sale.
+
+A chip needs a motherboard that takes its socket. There are six boards, one for each era, and one expensive board that takes everything. Coins, chips and your PC are saved in your browser.
+
+The parts are in `parts.js`, with a note at the top on how to add one. If you add a chip with a new socket to the quiz, add that socket to a board's `fits` list too.
+
+## How the clues work
+
 Where a chip's model number is its clock speed (Pentium 133, Duron 600), the speed is held back until the last clue.
 
 ## Running it

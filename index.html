@@ -33,6 +33,7 @@
     <path d="M14 5H30V16H43V5H57V16H70V5H86Q95 5 95 14V29H82V44H93V56H82V71H95V86Q95 95 86 95H70V82H57V93H43V82H30V95H14Q5 95 5 86V71H18V56H7V44H18V29H5V14Q5 5 14 5Z" fill="url(#steel)"/>
     <path d="M20 18H62L20 66Z" fill="#fff" opacity=".4"/>
   </symbol>
+  <symbol id="coin" viewBox="0 0 40 40"><circle cx="20" cy="21.500" r="18" fill="#8a6010"/><circle cx="20" cy="19" r="18" fill="url(#gold)"/><circle cx="20" cy="19" r="13.500" fill="#ffd94a" stroke="#b98112" stroke-width="1.500"/><path d="M13 15h3v-3h3v3h2v-3h3v3h3v3h-2v2h2v3h-3v3h-3v-3h-2v3h-3v-3h-3v-3h2v-2h-2z" fill="#a8710a"/><path d="M8 13Q12 5 21 4" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".8"/></symbol>
   <path id="burst" d="M50.0 0.0L39.4 6.9L47.0 17.1L34.6 20.0L38.3 32.1L25.7 30.6L25.0 43.3L13.7 37.6L8.7 49.2L0.0 40.0L-8.7 49.2L-13.7 37.6L-25.0 43.3L-25.7 30.6L-38.3 32.1L-34.6 20.0L-47.0 17.1L-39.4 6.9L-50.0 0.0L-39.4 -6.9L-47.0 -17.1L-34.6 -20.0L-38.3 -32.1L-25.7 -30.6L-25.0 -43.3L-13.7 -37.6L-8.7 -49.2L-0.0 -40.0L8.7 -49.2L13.7 -37.6L25.0 -43.3L25.7 -30.6L38.3 -32.1L34.6 -20.0L47.0 -17.1L39.4 -6.9Z"/>
 </defs></svg>
 
@@ -42,6 +43,7 @@
   <p id="roundNo" class="sr"></p>
   <ol class="slots" id="slots" aria-hidden="true"></ol>
   <p id="score"></p>
+  <button class="purse" id="purse" type="button" data-land><svg class="coin" aria-hidden="true" focusable="false"><use href="#coin"/></svg><b data-coins>0</b><span>Computerland</span></button>
 </header>
 
 <main>
@@ -59,6 +61,7 @@
     </ol>
     <p class="small">Five random chips a game. 25 points available.</p>
   </div>
+  <div class="shops">
   <div class="shelf">
     <button class="pack" type="button" data-mode="all" aria-labelledby="nameAll" aria-describedby="aboutAll">
       <svg class="box" viewBox="0 0 300 372" aria-hidden="true" focusable="false">
@@ -105,6 +108,13 @@
       <span class="rail"><span class="btn" id="nameToday">Today Mode</span><span class="about" id="aboutToday">Only chips you can still buy new. <b data-best="today"></b></span></span>
     </button>
   </div>
+    <button class="landing" type="button" data-land aria-labelledby="landName" aria-describedby="landLine">
+      <span class="awning" aria-hidden="true"></span>
+      <svg viewBox="0 0 120 84" aria-hidden="true" focusable="false"><rect x="4" y="12" width="68" height="46" rx="4" fill="#20242f"/><rect x="9" y="17" width="58" height="36" fill="url(#foil)"/><path d="M32 58h12v12H32zM22 70h32v5H22z" fill="#3a4052"/><rect x="78" y="4" width="38" height="72" rx="4" fill="#20242f"/><rect x="83" y="9" width="28" height="50" rx="2" fill="#3b57d8"/><circle cx="97" cy="22" r="8" fill="#7df3ff"/><circle cx="97" cy="45" r="8" fill="#ff9ed2"/><circle cx="97" cy="22" r="3" fill="#20242f"/><circle cx="97" cy="45" r="3" fill="#20242f"/><path d="M84 67h12" stroke="#ffd400" stroke-width="4"/></svg>
+      <span class="sign"><span class="t" id="landName">Computerland</span><span id="landLine"></span></span>
+      <span class="tally" aria-hidden="true"><svg class="coin" aria-hidden="true" focusable="false"><use href="#coin"/></svg><b data-coins>0</b></span>
+    </button>
+  </div>
 </section>
 
 <section id="game" class="game" hidden>
@@ -141,6 +151,7 @@
     <h2 id="verdict" tabindex="-1"></h2>
     <p id="answer"></p>
     <p id="after"></p>
+    <p class="haul" id="haul" hidden><svg class="coin" aria-hidden="true" focusable="false"><use href="#coin"/></svg><span id="haulLine"></span></p>
     <button class="btn" id="next" type="button"></button>
   </div>
 </section>
@@ -150,9 +161,24 @@
     <div class="medal"><svg viewBox="-52 -52 104 104" aria-hidden="true" focusable="false"><use href="#burst" transform="translate(2 3)" fill="#04103f" opacity=".4"/><use href="#burst" fill="url(#foil)"/><use href="#burst" transform="scale(.9)" fill="url(#sun)"/></svg><h2 id="endTitle" tabindex="-1"></h2></div>
     <p class="lead" id="endLine"></p>
     <p class="go"><button class="btn big" id="again" type="button">Play again</button><button class="btn alt" id="swap" type="button"></button><button class="btn alt" id="copy" type="button">Copy result</button></p>
+    <p class="haul"><button class="btn alt" type="button" data-land><svg class="coin" aria-hidden="true" focusable="false"><use href="#coin"/></svg>Computerland</button><span id="earned"></span></p>
     <p class="small" id="copied" role="status"></p>
   </div>
   <ol class="recap" id="recap"></ol>
+</section>
+
+<section id="land" class="land" hidden>
+  <div class="bench">
+    <h2 id="landTitle" tabindex="-1">Computerland</h2>
+    <svg class="scene" id="scene" viewBox="0 0 820 560" aria-hidden="true" focusable="false"></svg>
+    <p id="buildLine" role="status"></p>
+    <p class="go"><button class="btn" id="power" type="button" hidden></button><button class="btn alt" id="back" type="button"></button></p>
+  </div>
+  <div class="store">
+    <div class="tabs" id="tabs" role="group" aria-label="Shelves"></div>
+    <p class="till" id="till" role="status"></p>
+    <ul class="goods" id="goods"></ul>
+  </div>
 </section>
 
 </main>
@@ -167,7 +193,10 @@
 </footer>
 
 <noscript><p style="padding:20px">This game needs JavaScript.</p></noscript>
+<script src="shared.js"></script>
 <script src="cpus.js"></script>
+<script src="parts.js"></script>
+<script src="computerland.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

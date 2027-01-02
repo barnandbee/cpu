@@ -8,23 +8,12 @@ const MODES = {
 };
 const KINDS = ['Little-known fact', 'Specs', 'Photo', 'Generation', 'Socket'];
 const CLUES = KINDS.length, PHOTO = KINDS.indexOf('Photo');
-const $ = id => document.getElementById(id);
 const plural = n => n + (n === 1 ? ' point' : ' points');
-
-const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem('guesscpu.' + k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('guesscpu.' + k, JSON.stringify(v)); } catch { /* private mode */ } }
-};
 
 const NAMES = [...CPUS, ...DECOYS].map(c => ({ name: c.name, maker: c.maker, today: c.today, key: squash(c.maker + c.name + ' ' + (c.aka || '')) }))
   .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
 
 function squash(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ''); }
-function el(tag, props = {}, ...kids) {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
-}
 function shuffle(a) {
   a = [...a];
   for (let i = a.length - 1; i > 0; i--) {
@@ -37,6 +26,7 @@ function shuffle(a) {
 /* ---------- game state ---------- */
 
 let mode = MODES.all, LIST = NAMES;
+let at = 'start', from = 'start'; // the screen showing, and the one Computerland was opened from
 let game, picked = null, active = -1, shown = [];
 
 function deal() {
@@ -51,8 +41,10 @@ function deal() {
 }
 
 function show(id) {
-  for (const s of ['start', 'game', 'end']) $(s).hidden = s !== id;
+  at = id;
+  for (const s of ['start', 'game', 'end', 'land']) $(s).hidden = s !== id;
   $('bar').hidden = id === 'start';
+  $('bar').classList.toggle('shop', id === 'land');
   scrollTo(0, 0);
 }
 
@@ -62,6 +54,15 @@ function goHome() {
     b.textContent = best === null ? '' : `Best so far: ${best} out of ${ROUNDS * CLUES}`;
   }
   show('start');
+}
+
+function openLand() {
+  if (at === 'land') return;
+  from = at;
+  Computerland.open();
+  $('back').textContent = { start: 'Back to the quiz', game: 'Back to your game', end: 'Back to your score' }[from];
+  show('land');
+  $('landTitle').focus({ preventScroll: true });
 }
 
 function newGame(m = mode) {
@@ -159,7 +160,12 @@ function finish(guess) {
   $('game').classList.add('done');
   $('result').classList.toggle('win', win);
   $('prize').textContent = win ? '+' + pts : '0';
-  if (win) confetti(pts);
+  if (win) confetti($('result'), pts * 14);
+  $('haul').hidden = !win;
+  if (win) {
+    const fresh = Computerland.win(c, pts);
+    $('haulLine').textContent = `${count(pts, 'coin')} earned. ${fresh ? 'The chip is yours for your PC.' : 'You already have this chip.'}`;
+  }
   $('verdict').textContent = win ? `Correct, ${plural(pts)}` : guess ? 'Wrong chip' : 'No points';
   $('answer').textContent = win ? `${c.name}, ${c.year}` : `It was the ${c.name}, ${c.year}.`;
   $('after').textContent = (!win && guess ? `You said ${guess}. ` : '') + (c.after || '');
@@ -167,21 +173,6 @@ function finish(guess) {
   drawBar();
   $('verdict').focus({ preventScroll: true });
   if (innerWidth <= 780) scrollTo(0, 0);
-}
-
-// A burst of paper scraps from the result card. More points, more paper.
-function confetti(pts) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const box = $('result').getBoundingClientRect(), rand = (a, b) => a + Math.random() * (b - a);
-  const bits = Array.from({ length: pts * 14 }, (_, i) => {
-    const b = el('i', { className: 'bit' });
-    b.style.cssText = `left:${box.left + box.width * .8}px;top:${Math.min(box.top + 40, innerHeight - 80)}px;` +
-      `--x:${rand(-340, 200)}px;--up:${rand(-260, -60)}px;--down:${rand(160, 460)}px;--r:${rand(-900, 900)}deg;` +
-      `background:${['#ffd400', '#fff', '#ff5330', '#7df3ff', '#ff9ed2'][i % 5]};animation-delay:${rand(0, 120)}ms`;
-    return b;
-  });
-  document.body.append(...bits);
-  setTimeout(() => bits.forEach(b => b.remove()), 1900);
 }
 
 function endGame() {
@@ -199,6 +190,7 @@ function endGame() {
     el('div', {}, el('b', { textContent: r.cpu.name }),
       el('span', { textContent: r.pts ? `Got it on clue ${r.clue + 1}` : r.guess ? `You said ${r.guess}` : 'Gave up' })),
     el('span', { className: 'pts' + (r.pts ? '' : ' nil'), textContent: r.pts }))));
+  $('earned').textContent = t ? `You earned ${count(t, 'coin')}.` : 'Right answers earn coins for Computerland.';
   $('copied').textContent = '';
   $('swap').textContent = `Play ${other().name}`;
   show('end');
@@ -317,11 +309,14 @@ for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('cl
 $('again').addEventListener('click', () => newGame());
 $('swap').addEventListener('click', () => newGame(other()));
 $('home').addEventListener('click', goHome);
+for (const b of document.querySelectorAll('[data-land]')) b.addEventListener('click', openLand);
+$('back').addEventListener('click', () => show(from));
 $('copy').addEventListener('click', copyResult);
 
 /* ---------- page furniture ---------- */
 
 for (const t of document.querySelectorAll('[data-count]')) t.textContent = CPUS.filter(MODES[t.dataset.count].has).length;
 $('credits').append(...CPUS.map(c => el('li', {}, creditLine(c, true))));
+Computerland.drawPurse();
 goHome();
 }
