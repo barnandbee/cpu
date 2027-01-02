@@ -66,6 +66,7 @@ function newGame(m = mode) {
   mode = m;
   LIST = NAMES.filter(mode.has);
   $('modeName').textContent = mode.name;
+  $('mystery').setAttribute('href', mode === MODES.today ? '#newchip' : '#oldchip');
   game = { hand: deal(), log: [], clue: 0, done: false };
   show('game');
   startRound();
@@ -76,6 +77,10 @@ const total = () => game.log.reduce((n, r) => n + r.pts, 0);
 function drawBar() {
   $('roundNo').textContent = `Round ${Math.min(game.log.length + (game.done ? 0 : 1), ROUNDS)} of ${ROUNDS}`;
   $('score').textContent = plural(total());
+  $('slots').replaceChildren(...game.hand.map((_, i) => {
+    const r = game.log[i], now = i === game.log.length && !game.done;
+    return el('li', { className: r ? (r.pts ? 'won' : 'lost') : now ? 'now' : '', textContent: r ? r.pts : i + 1 });
+  }));
 }
 
 function startRound() {
@@ -151,6 +156,8 @@ function finish(guess) {
   $('result').hidden = false;
   $('game').classList.add('done');
   $('result').classList.toggle('win', win);
+  $('prize').textContent = win ? '+' + pts : '0';
+  if (win) confetti(pts);
   $('verdict').textContent = win ? `Correct, ${plural(pts)}` : guess ? 'Wrong chip' : 'No points';
   $('answer').textContent = win ? `${c.name}, ${c.year}` : `It was the ${c.name}, ${c.year}.`;
   $('after').textContent = (!win && guess ? `You said ${guess}. ` : '') + (c.after || '');
@@ -158,6 +165,21 @@ function finish(guess) {
   drawBar();
   $('verdict').focus({ preventScroll: true });
   if (innerWidth <= 780) scrollTo(0, 0);
+}
+
+// A burst of paper scraps from the result card. More points, more paper.
+function confetti(pts) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = $('result').getBoundingClientRect(), rand = (a, b) => a + Math.random() * (b - a);
+  const bits = Array.from({ length: pts * 14 }, (_, i) => {
+    const b = el('i', { className: 'bit' });
+    b.style.cssText = `left:${box.left + box.width * .8}px;top:${Math.min(box.top + 40, innerHeight - 80)}px;` +
+      `--x:${rand(-340, 200)}px;--up:${rand(-260, -60)}px;--down:${rand(160, 460)}px;--r:${rand(-900, 900)}deg;` +
+      `background:${['#ffd400', '#fff', '#ff5330', '#7df3ff', '#ff9ed2'][i % 5]};animation-delay:${rand(0, 120)}ms`;
+    return b;
+  });
+  document.body.append(...bits);
+  setTimeout(() => bits.forEach(b => b.remove()), 1900);
 }
 
 function endGame() {
@@ -184,8 +206,7 @@ function endGame() {
 const other = () => mode === MODES.all ? MODES.today : MODES.all;
 
 async function copyResult() {
-  const marks = game.log.map(r => r.pts ? ['🟧', '🟨', '🟩', '🟦'][r.pts - 1] : '⬛').join('');
-  const text = `Guess CPU (${mode.name}) ${total()}/${ROUNDS * 4} ${marks}\n${location.origin + location.pathname}`;
+  const text = `Guess CPU, ${mode.name}: ${total()}/${ROUNDS * 4}\nRound by round: ${game.log.map(r => r.pts).join(', ')}\n${location.origin + location.pathname}`;
   try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied.'; }
   catch { $('copied').textContent = text; }
 }
@@ -298,10 +319,7 @@ $('copy').addEventListener('click', copyResult);
 
 /* ---------- page furniture ---------- */
 
-$('burst').setAttribute('d', Array.from({ length: 40 }, (_, i) => {
-  const r = i % 2 ? 74 : 92, a = i * Math.PI / 20;
-  return (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1);
-}).join('') + 'Z');
+for (const t of document.querySelectorAll('[data-count]')) t.textContent = CPUS.filter(MODES[t.dataset.count].has).length;
 $('credits').append(...CPUS.map(c => el('li', {}, creditLine(c, true))));
 goHome();
 }
