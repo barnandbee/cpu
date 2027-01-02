@@ -16,6 +16,7 @@
 
 <header class="bar" id="bar" hidden>
   <button class="logo" id="home" type="button" aria-label="Guess CPU, back to start">Guess CPU</button>
+  <p id="modeName"></p>
   <p id="roundNo"></p>
   <p id="score"></p>
 </header>
@@ -32,8 +33,17 @@
       <li><b>2</b><span>Photo</span></li>
       <li><b>1</b><span>Socket</span></li>
     </ol>
-    <p class="go"><button class="btn big" id="play" type="button">Start game</button><span id="best"></span></p>
-    <p class="small">Five random chips from the 486 to today. 20 points available.</p>
+    <div class="modes">
+      <div>
+        <button class="btn big" type="button" data-mode="all" aria-describedby="aboutAll">All of History</button>
+        <p class="small" id="aboutAll">Anything from the 386 to now.<br><b data-best="all"></b></p>
+      </div>
+      <div>
+        <button class="btn big alt" type="button" data-mode="today" aria-describedby="aboutToday">Today Mode</button>
+        <p class="small" id="aboutToday">Only chips you can still buy new.<br><b data-best="today"></b></p>
+      </div>
+    </div>
+    <p class="small">Five random chips a game. 20 points available.</p>
   </div>
   <svg class="box" viewBox="0 0 520 560" role="img" aria-label="A 1990s style retail processor box with a window showing a chip">
     <path d="M40 520 L400 548 L510 470 L150 450Z" fill="#06207f"/>
@@ -100,7 +110,7 @@
   <div class="total">
     <h2 id="endTitle" tabindex="-1"></h2>
     <p class="lead" id="endLine"></p>
-    <p class="go"><button class="btn big" id="again" type="button">Play again</button><button class="btn alt" id="copy" type="button">Copy result</button></p>
+    <p class="go"><button class="btn big" id="again" type="button">Play again</button><button class="btn alt" id="swap" type="button"></button><button class="btn alt" id="copy" type="button">Copy result</button></p>
     <p class="small" id="copied" role="status"></p>
   </div>
   <ol class="recap" id="recap"></ol>

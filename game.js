@@ -1,6 +1,10 @@
 'use strict';
 {
 const ROUNDS = 5;
+const MODES = {
+  all: { name: 'All of History', best: 'best', recent: 'recent', has: () => true },
+  today: { name: 'Today Mode', best: 'best.today', recent: 'recent.today', has: c => c.today }
+};
 const KINDS = ['Little-known fact', 'Specs', 'Photo', 'Socket'];
 const $ = id => document.getElementById(id);
 const plural = n => n + (n === 1 ? ' point' : ' points');
@@ -10,7 +14,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('guesscpu.' + k, JSON.stringify(v)); } catch { /* private mode */ } }
 };
 
-const LIST = [...CPUS, ...DECOYS].map(c => ({ name: c.name, maker: c.maker, key: squash(c.maker + c.name + ' ' + (c.aka || '')) }))
+const NAMES = [...CPUS, ...DECOYS].map(c => ({ name: c.name, maker: c.maker, today: c.today, key: squash(c.maker + c.name + ' ' + (c.aka || '')) }))
   .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
 
 function squash(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ''); }
@@ -30,16 +34,17 @@ function shuffle(a) {
 
 /* ---------- game state ---------- */
 
+let mode = MODES.all, LIST = NAMES;
 let game, picked = null, active = -1, shown = [];
 
 function deal() {
   // Chips from recent games go to the back of the queue so replays stay fresh.
-  const recent = store.get('recent', []);
-  const fresh = shuffle(CPUS.filter(c => !recent.includes(c.id)));
-  const stale = CPUS.filter(c => recent.includes(c.id)).sort((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id));
+  const pool = CPUS.filter(mode.has), recent = store.get(mode.recent, []);
+  const fresh = shuffle(pool.filter(c => !recent.includes(c.id)));
+  const stale = pool.filter(c => recent.includes(c.id)).sort((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id));
   const hand = [...fresh, ...stale].slice(0, ROUNDS);
   const ids = hand.map(c => c.id);
-  store.set('recent', [...recent.filter(id => !ids.includes(id)), ...ids].slice(-(CPUS.length - ROUNDS * 2)));
+  store.set(mode.recent, [...recent.filter(id => !ids.includes(id)), ...ids].slice(-Math.max(ROUNDS, pool.length - ROUNDS * 2)));
   return hand;
 }
 
@@ -50,12 +55,17 @@ function show(id) {
 }
 
 function goHome() {
-  const best = store.get('best', null);
-  $('best').textContent = best === null ? '' : `Best so far: ${best} out of ${ROUNDS * 4}`;
+  for (const b of document.querySelectorAll('[data-best]')) {
+    const best = store.get(MODES[b.dataset.best].best, null);
+    b.textContent = best === null ? '' : `Best so far: ${best} out of ${ROUNDS * 4}`;
+  }
   show('start');
 }
 
-function newGame() {
+function newGame(m = mode) {
+  mode = m;
+  LIST = NAMES.filter(mode.has);
+  $('modeName').textContent = mode.name;
   game = { hand: deal(), log: [], clue: 0, done: false };
   show('game');
   startRound();
@@ -151,8 +161,8 @@ function finish(guess) {
 }
 
 function endGame() {
-  const t = total(), max = ROUNDS * 4, old = store.get('best', null);
-  if (old === null || t > old) store.set('best', t);
+  const t = total(), max = ROUNDS * 4, old = store.get(mode.best, null);
+  if (old === null || t > old) store.set(mode.best, t);
   $('endTitle').textContent = `${t}/${max}`;
   const verdict = t >= 17 ? 'You have definitely lapped a heat spreader.'
     : t >= 12 ? 'You clearly read the spec sheet before buying.'
@@ -166,13 +176,16 @@ function endGame() {
       el('span', { textContent: r.pts ? `Got it on clue ${r.clue + 1}` : r.guess ? `You said ${r.guess}` : 'Gave up' })),
     el('span', { className: 'pts' + (r.pts ? '' : ' nil'), textContent: r.pts }))));
   $('copied').textContent = '';
+  $('swap').textContent = `Play ${other().name}`;
   show('end');
   $('endTitle').focus({ preventScroll: true });
 }
 
+const other = () => mode === MODES.all ? MODES.today : MODES.all;
+
 async function copyResult() {
   const marks = game.log.map(r => r.pts ? ['🟧', '🟨', '🟩', '🟦'][r.pts - 1] : '⬛').join('');
-  const text = `Guess CPU ${total()}/${ROUNDS * 4} ${marks}\n${location.origin + location.pathname}`;
+  const text = `Guess CPU (${mode.name}) ${total()}/${ROUNDS * 4} ${marks}\n${location.origin + location.pathname}`;
   try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied.'; }
   catch { $('copied').textContent = text; }
 }
@@ -277,8 +290,9 @@ $('more').addEventListener('click', () => {
   if (picked) $('hint').textContent = `Ready to lock in for ${plural(4 - game.clue)}.`;
 });
 $('next').addEventListener('click', () => game.log.length < ROUNDS ? startRound() : endGame());
-$('play').addEventListener('click', newGame);
-$('again').addEventListener('click', newGame);
+for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => newGame(MODES[b.dataset.mode]));
+$('again').addEventListener('click', () => newGame());
+$('swap').addEventListener('click', () => newGame(other()));
 $('home').addEventListener('click', goHome);
 $('copy').addEventListener('click', copyResult);
 

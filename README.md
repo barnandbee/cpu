@@ -1,6 +1,6 @@
 # Guess CPU
 
-A browser quiz about desktop processors, from the 486 to today.
+A browser quiz about desktop processors, from the 386 to today. Play it at https://barnandbee.github.io/cpu/
 
 Each round hides one chip behind four clues that get easier as you go:
 
@@ -11,7 +11,12 @@ Each round hides one chip behind four clues that get easier as you go:
 | A photo with the model name covered | 2 points |
 | The socket | 1 point |
 
-You get one guess per chip. A game is five random chips, so the top score is 20. Your best score is saved in your browser.
+There are two modes, each with its own best score:
+
+- **All of History** picks from every chip, from the 386 to now.
+- **Today Mode** only uses chips still sold new. The guess list is cut down to match.
+
+You get one guess per chip. A game is five random chips, so the top score is 20. Best scores are saved in your browser.
 
 Where a chip's model number is its clock speed (Pentium 133, Duron 600), the speed is held back until the last clue.
 
@@ -29,6 +34,7 @@ To publish it, go to Settings → Pages, choose "Deploy from a branch", and pick
 2. Add two images to `img/`: `NNq.webp` with the name covered, and `NNa.webp` with it showing. Use a number for the file name so it gives nothing away.
 3. Write `alt` text that describes the chip without naming it.
 4. Fill in `credit` with the photographer, source page and licence.
+5. If the chip is still sold new, add `"today": true`. Remove that line when it goes off sale. This works for `DECOYS` too.
 
 `DECOYS` in the same file are wrong answers that appear in the guess list and never come up as a question. Leave out chips that are nearly identical to an answer.
 
