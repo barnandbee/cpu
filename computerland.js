@@ -13,6 +13,23 @@ const Computerland = (() => {
   let wanted = null; // a chip the player went to buy a board for
   if (!won.includes(fit.chip)) { delete fit.chip; on = false; }
 
+  // Jeff Parkin runs the shop. One line for each shelf, shown until something happens.
+  const JEFF = {
+    chip: () => won.length ? 'Pick the chip you want to build around. I will tell you which board it needs.' : 'I cannot sell you a chip. Win one in the quiz and bring it here.',
+    board: 'Match the board to the chip. If you force it the pins bend, and I have to fill in a form.',
+    cooler: 'Every chip needs one. The bigger ones are quieter.',
+    memory: 'Buy what you can afford. Your web browser will use the rest.',
+    graphics: 'The big one does fit. I measured it twice.',
+    storage: 'Whichever one you buy, back it up.',
+    power: 'The cheap one is fine for a basic PC. I have one at home.',
+    case: 'Everything goes in here. I have tested the lights and they do not make it faster.',
+    monitor: 'You can manage without one, but you will be guessing.',
+    keys: 'No drinks near the keyboard, please.',
+    desk: 'The duck is staff. The cat came with the building.'
+  };
+  const tip = () => { const t = JEFF[tab]; return typeof t === 'function' ? t() : t; };
+  const look = id => { tab = id; say(tip()); draw(); };
+
   const save = () => { store.set('coins', coins); store.set('won', won); store.set('owned', owned); store.set('build', fit); store.set('on', on); drawPurse(); };
   // Whole names only, so that Socket 7 does not match Socket 754 or AM3 match AM3+.
   const fitsBoard = (b, c) => b.fits === 'all' || b.fits.some(s => c.socket.startsWith(s) && !/[\w+-]/.test(c.socket[s.length] || ' '));
@@ -87,7 +104,7 @@ const Computerland = (() => {
       const b = el('button', { type: 'button', textContent: s.name, className: filled(s) ? 'has' : '' });
       b.setAttribute('aria-pressed', s.id === tab);
       b.append(el('small', { textContent: filled(s) ? (s.many ? 'On the desk' : 'Fitted') : s.extra ? 'Optional' : 'Needed' }));
-      b.addEventListener('click', () => { tab = s.id; draw(); refocus('#tabs [aria-pressed=true]'); });
+      b.addEventListener('click', () => { look(s.id); refocus('#tabs [aria-pressed=true]'); });
       return b;
     }));
     const slot = slotOf(tab);
@@ -127,8 +144,8 @@ const Computerland = (() => {
         if (coins < p.price) return;
         coins -= p.price;
         owned.push(p.id);
-        say(`Bought ${p.name}. ${count(coins, 'coin')} left.`);
-        use(slot, p, true);
+        say(`Sold. One ${p.name}. You have ${count(coins, 'coin')} left.`);
+        use(slot, p, true, true);
       } else use(slot, p, !inUse(slot, p.id));
       changed(`[data-part="${p.id}"]`);
     });
@@ -136,8 +153,9 @@ const Computerland = (() => {
   }
 
   // Put a part in the PC (or on the desk). A board that cannot take the fitted chip sends the chip back to the tray.
-  function use(slot, p, yes) {
-    if (slot.many) { fit[slot.id] = (fit[slot.id] || []).filter(id => id !== p.id).concat(yes ? p.id : []); return; }
+  function use(slot, p, yes, bought = false) {
+    if (slot.many) { if (!bought) say(`${p.name} ${yes ? 'back on the desk' : 'put away'}.`); fit[slot.id] = (fit[slot.id] || []).filter(id => id !== p.id).concat(yes ? p.id : []); return; }
+    if (!bought) say(`${p.name} fitted.`);
     fit[slot.id] = p.id;
     if (slot.id !== 'board') return;
     const c = chips.get(fit.chip), goal = chips.get(wanted);
@@ -181,7 +199,7 @@ const Computerland = (() => {
     on = !on;
     save();
     draw();
-    say('');
+    say(on ? 'It started first time. I am writing that down.' : 'Off and on again. That fixes most things.');
     if (on) confetti($('scene'), 60);
   });
 
@@ -190,12 +208,31 @@ const Computerland = (() => {
     const s = $('scene').getBoundingClientRect(), x = (e.clientX - s.left) * 820 / s.width, y = (e.clientY - s.top) * 560 / s.height;
     const hit = Object.entries({ cooler: GAPS.cooler, memory: GAPS.memory, graphics: GAPS.graphics, storage: GAPS.storage, power: GAPS.power, board: GAPS.board, chip: [574, 420, 134, 50], case: [390, 80, 340, 410], keys: [84, 498, 300, 46], monitor: [10, 180, 370, 310] })
       .find(([, [l, t, w, h]]) => x >= l && x <= l + w && y >= t && y <= t + h);
-    tab = hit ? hit[0] : 'desk';
-    draw();
+    look(hit ? hit[0] : 'desk');
   });
 
   return {
     win, draw, drawPurse,
-    open() { tab = missing()[0]?.id || tab; if (!won.length) tab = 'chip'; say(''); draw(); }
+    open() { tab = missing()[0]?.id || tab; if (!won.length) tab = 'chip'; const hello = Player.name ? `Hello ${Player.name}. ` : ''; look(tab); say(hello + tip()); },
+    totals: () => ({ coins, won: won.length, parts: owned.length }),
+
+    // For save codes: coins, chips won as one bit per chip number, parts owned, parts in use, the fitted chip, and the power.
+    dump: () => [coins, won.reduce((n, id) => n | 1n << BigInt(id), 0n).toString(36), owned.join('.'), SLOTS.filter(s => s.parts).flatMap(s => fit[s.id] || []).join('.'), fit.chip || '', on ? 1 : 0],
+    // Turns that list back into a game, leaving out anything this version does not know.
+    read([c, bits, have, used, chip, power]) {
+      let n = 0n;
+      for (const d of String(bits)) { const v = parseInt(d, 36); if (Number.isNaN(v)) throw Error('bits'); n = n * 36n + BigInt(v); }
+      const s = { coins: Number.isInteger(c) && c > 0 ? Math.min(c, 99999) : 0, won: CPUS.filter(x => n >> BigInt(x.id) & 1n).map(x => x.id).reverse(), fit: {} };
+      const sold = SLOTS.flatMap(x => x.parts || []).map(p => p.id), got = new Set(String(have).split('.')), inUse = new Set(String(used).split('.'));
+      s.owned = sold.filter(id => got.has(id));
+      for (const slot of SLOTS) {
+        const ids = (slot.parts || []).map(p => p.id).filter(id => got.has(id) && inUse.has(id));
+        if (ids.length) s.fit[slot.id] = slot.many ? ids : ids[0];
+      }
+      if (s.won.includes(chip) && s.fit.board && fitsBoard(part(slotOf('board'), s.fit.board), chips.get(chip))) s.fit.chip = chip;
+      s.on = power === 1 && NEEDED.every(x => s.fit[x.id]);
+      return s;
+    },
+    restore(s) { ({ coins, won, owned, fit, on } = s); wanted = null; save(); }
   };
 })();

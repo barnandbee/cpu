@@ -26,7 +26,8 @@ function shuffle(a) {
 /* ---------- game state ---------- */
 
 let mode = MODES.all, LIST = NAMES;
-let at = 'start', from = 'start'; // the screen showing, and the one Computerland was opened from
+let at = 'start'; // the screen showing
+const from = { land: 'start', me: 'start' }; // where Computerland and the player card were opened from
 let game, picked = null, active = -1, shown = [];
 
 function deal() {
@@ -42,27 +43,30 @@ function deal() {
 
 function show(id) {
   at = id;
-  for (const s of ['start', 'game', 'end', 'land']) $(s).hidden = s !== id;
+  for (const s of ['start', 'game', 'end', 'land', 'me']) $(s).hidden = s !== id;
   $('bar').hidden = id === 'start';
-  $('bar').classList.toggle('shop', id === 'land');
+  $('bar').classList.toggle('shop', id === 'land' || id === 'me');
+  if (id === 'start') drawBests();
   scrollTo(0, 0);
 }
 
-function goHome() {
+function drawBests() {
   for (const b of document.querySelectorAll('[data-best]')) {
     const best = store.get(MODES[b.dataset.best].best, null);
     b.textContent = best === null ? '' : `Best so far: ${best} out of ${ROUNDS * CLUES}`;
   }
-  show('start');
 }
 
-function openLand() {
-  if (at === 'land') return;
-  from = at;
-  Computerland.open();
-  $('back').textContent = { start: 'Back to the quiz', game: 'Back to your game', end: 'Back to your score' }[from];
-  show('land');
-  $('landTitle').focus({ preventScroll: true });
+const goHome = () => show('start');
+
+// Open Computerland ('land') or the player card ('me'), remembering the way back.
+function openPage(id) {
+  if (at === id) return;
+  if (from[at] !== id) from[id] = at;
+  (id === 'land' ? Computerland : Player).open();
+  $(id + 'Back').textContent = { start: 'Back to the quiz', game: 'Back to your game', end: 'Back to your score', land: 'Back to Computerland', me: 'Back to your player card' }[from[id]];
+  show(id);
+  $(id + 'Title').focus({ preventScroll: true });
 }
 
 function newGame(m = mode) {
@@ -309,8 +313,9 @@ for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('cl
 $('again').addEventListener('click', () => newGame());
 $('swap').addEventListener('click', () => newGame(other()));
 $('home').addEventListener('click', goHome);
-for (const b of document.querySelectorAll('[data-land]')) b.addEventListener('click', openLand);
-$('back').addEventListener('click', () => show(from));
+for (const b of document.querySelectorAll('[data-land]')) b.addEventListener('click', () => openPage('land'));
+for (const b of document.querySelectorAll('[data-me]')) b.addEventListener('click', () => openPage('me'));
+for (const id of ['land', 'me']) $(id + 'Back').addEventListener('click', () => from[id] in from ? openPage(from[id]) : show(from[id]));
 $('copy').addEventListener('click', copyResult);
 
 /* ---------- page furniture ---------- */
@@ -318,5 +323,6 @@ $('copy').addEventListener('click', copyResult);
 for (const t of document.querySelectorAll('[data-count]')) t.textContent = CPUS.filter(MODES[t.dataset.count].has).length;
 $('credits').append(...CPUS.map(c => el('li', {}, creditLine(c, true))));
 Computerland.drawPurse();
+Player.draw();
 goHome();
 }

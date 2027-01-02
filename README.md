@@ -27,6 +27,12 @@ A chip needs a motherboard that takes its socket. There are six boards, one for 
 
 The parts are in `parts.js`, with a note at the top on how to add one. If you add a chip with a new socket to the quiz, add that socket to a board's `fits` list too.
 
+## Player card and save codes
+
+Players can set a name and pick one of six chip faces (`FACES` in `player.js`). The same page makes a save code, which holds the name, picture, coins, chips, PC and best scores. Pasting it on another device copies everything across. Nothing is sent to a server.
+
+Codes store chips by their `id` number and parts by their `id`, so never change or reuse an id once it is live.
+
 ## How the clues work
 
 Where a chip's model number is its clock speed (Pentium 133, Duron 600), the speed is held back until the last clue.
