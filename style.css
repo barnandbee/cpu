@@ -46,6 +46,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(board.s
 .start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,60px);align-items:center;min-height:min(74vh,700px)}
 .start h1{color:var(--yellow);text-shadow:1px 1px 0 #ff7a1a,2px 2px 0 #f2501b,3px 3px 0 #d92a13,4px 4px 0 #b81f0b,5px 5px 0 #8a1606,6px 6px 0 #8a1606,7px 8px 0 #051a78}
 .start h1{font-size:clamp(58px,8.6vw,116px);line-height:.86;margin:0 0 26px -3px}
+.pitch{container-type:inline-size}
 .pitch>*+*{margin-top:24px}
 .shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pack{appearance:none;background:none;border:0;padding:0;color:#fff;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column}
@@ -59,13 +60,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(board.s
 .pack:hover .btn{background:#ee3a20}
 .about{display:block;margin-top:16px;font-size:15px;line-height:1.4;color:#dbe3ff}
 .about b{display:block;color:var(--yellow)}
-.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:600px;align-items:end;border-bottom:7px solid #051a78}
-.ladder li{background:var(--c,#fff);color:var(--ink);padding:10px 12px 12px;font-weight:700;font-size:15px;line-height:1.2;min-height:var(--h)}
+.ladder{display:grid;grid-template-columns:1fr .85fr .85fr 1.25fr 1fr;max-width:640px;align-items:end;border-bottom:7px solid #051a78}
+.ladder li{background:var(--c,#fff);color:var(--ink);padding:10px clamp(5px,1.9cqi,12px) 12px;font-weight:700;font-size:clamp(12px,3.6cqi,15px);line-height:1.2;min-height:var(--h)}
 .ladder b{display:block;font-size:44px;color:var(--red)}
-.ladder li:nth-child(1){--h:138px;--c:var(--yellow)}
-.ladder li:nth-child(2){--h:120px;--c:#ffe259}
-.ladder li:nth-child(4){--h:84px}
-.ladder li:nth-child(3){--h:102px;--c:var(--pale)}
+.ladder li:nth-child(1){--h:146px;--c:var(--yellow)}
+.ladder li:nth-child(2){--h:130px;--c:#ffe259}
+.ladder li:nth-child(4){--h:98px;--c:#fff8d6}
+.ladder li:nth-child(5){--h:82px}
+.ladder li:nth-child(3){--h:114px;--c:var(--pale)}
 .game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:clamp(18px,2.4vw,32px);align-items:start}
 .clues{grid-column:1;grid-row:1;box-shadow:0 8px 0 #051a78;background:linear-gradient(160deg,#ffe34d,#ffc400);color:var(--ink);border-radius:8px;overflow:hidden}
 .clues li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 18px 14px 0;align-items:center;min-height:68px}

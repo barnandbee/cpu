@@ -1,11 +1,13 @@
 'use strict';
 {
 const ROUNDS = 5;
+// Best scores are kept under new names because games used to be out of 20.
 const MODES = {
-  all: { name: 'All of History', best: 'best', recent: 'recent', has: () => true },
-  today: { name: 'Today Mode', best: 'best.today', recent: 'recent.today', has: c => c.today }
+  all: { name: 'All of History', best: 'best25', recent: 'recent', has: () => true },
+  today: { name: 'Today Mode', best: 'best25.today', recent: 'recent.today', has: c => c.today }
 };
-const KINDS = ['Little-known fact', 'Specs', 'Photo', 'Socket'];
+const KINDS = ['Little-known fact', 'Specs', 'Photo', 'Generation', 'Socket'];
+const CLUES = KINDS.length, PHOTO = KINDS.indexOf('Photo');
 const $ = id => document.getElementById(id);
 const plural = n => n + (n === 1 ? ' point' : ' points');
 
@@ -57,7 +59,7 @@ function show(id) {
 function goHome() {
   for (const b of document.querySelectorAll('[data-best]')) {
     const best = store.get(MODES[b.dataset.best].best, null);
-    b.textContent = best === null ? '' : `Best so far: ${best} out of ${ROUNDS * 4}`;
+    b.textContent = best === null ? '' : `Best so far: ${best} out of ${ROUNDS * CLUES}`;
   }
   show('start');
 }
@@ -107,17 +109,17 @@ function startRound() {
 
 function drawClues() {
   const { cpu, clue, done } = game;
-  const text = [cpu.fact, cpu.specs, done ? 'With the name uncovered.' : 'The model name is covered up. Do you know the chip by sight?', cpu.socket];
+  const text = [cpu.fact, cpu.specs, done ? 'With the name uncovered.' : 'The model name is covered up. Do you know the chip by sight?', cpu.gen, cpu.socket];
   $('clues').replaceChildren(...KINDS.map((kind, i) => {
     const open = done || i <= clue;
     const li = el('li', { className: open ? (i === clue && !done ? 'now' : '') : 'off' });
-    li.append(el('span', { className: 'pts', textContent: 4 - i }),
+    li.append(el('span', { className: 'pts', textContent: CLUES - i }),
       el('div', {}, el('h3', { textContent: kind }), ...(open ? [el('p', { textContent: text[i] })] : [])));
     return li;
   }));
-  $('worth').textContent = `Worth ${plural(4 - clue)}`;
-  $('more').textContent = clue < 3 ? 'Show next clue' : 'Give up';
-  if ((clue >= 2 || done) && !$('shutter').classList.contains('open')) openWindow();
+  $('worth').textContent = `Worth ${plural(CLUES - clue)}`;
+  $('more').textContent = clue < CLUES - 1 ? 'Show next clue' : 'Give up';
+  if ((clue >= PHOTO || done) && !$('shutter').classList.contains('open')) openWindow();
 }
 
 function openWindow() {
@@ -144,7 +146,7 @@ function creditLine(c, withName) {
 }
 
 function finish(guess) {
-  const c = game.cpu, win = guess === c.name, pts = win ? 4 - game.clue : 0;
+  const c = game.cpu, win = guess === c.name, pts = win ? CLUES - game.clue : 0;
   game.done = true;
   game.log.push({ cpu: c, guess, pts, clue: game.clue });
   closeList();
@@ -183,12 +185,12 @@ function confetti(pts) {
 }
 
 function endGame() {
-  const t = total(), max = ROUNDS * 4, old = store.get(mode.best, null);
+  const t = total(), max = ROUNDS * CLUES, old = store.get(mode.best, null);
   if (old === null || t > old) store.set(mode.best, t);
   $('endTitle').textContent = `${t}/${max}`;
-  const verdict = t >= 17 ? 'You have definitely lapped a heat spreader.'
-    : t >= 12 ? 'You clearly read the spec sheet before buying.'
-    : t >= 7 ? 'Solid. You have built a PC or two.'
+  const verdict = t >= 21 ? 'You have definitely lapped a heat spreader.'
+    : t >= 15 ? 'You clearly read the spec sheet before buying.'
+    : t >= 9 ? 'Solid. You have built a PC or two.'
     : t >= 1 ? 'A start. Try holding out for the photo.'
     : 'No points this time. The socket clue is there for a reason.';
   $('endLine').textContent = verdict + (old === null ? '' : t > old ? ` A new best, up from ${old}.` : ` Your best is ${old}.`);
@@ -206,7 +208,7 @@ function endGame() {
 const other = () => mode === MODES.all ? MODES.today : MODES.all;
 
 async function copyResult() {
-  const text = `Guess CPU, ${mode.name}: ${total()}/${ROUNDS * 4}\nRound by round: ${game.log.map(r => r.pts).join(', ')}\n${location.origin + location.pathname}`;
+  const text = `Guess CPU, ${mode.name}: ${total()}/${ROUNDS * CLUES}\nRound by round: ${game.log.map(r => r.pts).join(', ')}\n${location.origin + location.pathname}`;
   try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied.'; }
   catch { $('copied').textContent = text; }
 }
@@ -263,7 +265,7 @@ function closeList() {
 function choose(i) {
   picked = shown[i].name;
   $('q').value = picked;
-  $('hint').textContent = `Ready to lock in for ${plural(4 - game.clue)}.`;
+  $('hint').textContent = `Ready to lock in for ${plural(CLUES - game.clue)}.`;
   closeList();
 }
 
@@ -304,11 +306,11 @@ $('guess').addEventListener('submit', e => {
   finish(name);
 });
 $('more').addEventListener('click', () => {
-  if (game.clue >= 3) return finish(null);
+  if (game.clue >= CLUES - 1) return finish(null);
   game.clue++;
   drawClues();
-  if (innerWidth <= 780) (game.clue === 2 ? $('window') : $('clues').children[game.clue]).scrollIntoView({ block: 'nearest' });
-  if (picked) $('hint').textContent = `Ready to lock in for ${plural(4 - game.clue)}.`;
+  if (innerWidth <= 780) (game.clue === PHOTO ? $('window') : $('clues').children[game.clue]).scrollIntoView({ block: 'nearest' });
+  if (picked) $('hint').textContent = `Ready to lock in for ${plural(CLUES - game.clue)}.`;
 });
 $('next').addEventListener('click', () => game.log.length < ROUNDS ? startRound() : endGame());
 for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => newGame(MODES[b.dataset.mode]));

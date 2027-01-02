@@ -2,13 +2,14 @@
 
 A browser quiz about desktop processors, from the 386 to today. Play it at https://barnandbee.github.io/cpu/
 
-Each round hides one chip behind four clues that get easier as you go:
+Each round hides one chip behind five clues that get easier as you go:
 
 | Clue | Worth |
 | --- | --- |
-| A little-known fact | 4 points |
-| Specs | 3 points |
-| A photo with the model name covered | 2 points |
+| A little-known fact | 5 points |
+| Specs | 4 points |
+| A photo with the model name covered | 3 points |
+| The generation it belongs to | 2 points |
 | The socket | 1 point |
 
 There are two modes, each with its own best score:
@@ -16,7 +17,7 @@ There are two modes, each with its own best score:
 - **All of History** picks from every chip, from the 386 to now.
 - **Today Mode** only uses chips still sold new. The guess list is cut down to match.
 
-You get one guess per chip. A game is five random chips, so the top score is 20. Best scores are saved in your browser.
+You get one guess per chip. A game is five random chips, so the top score is 25. Best scores are saved in your browser.
 
 Where a chip's model number is its clock speed (Pentium 133, Duron 600), the speed is held back until the last clue.
 
